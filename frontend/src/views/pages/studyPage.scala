@@ -128,33 +128,20 @@ private def renderStudy(
 
       val actions = div(cls := "study-actions").render
 
-      if (flipped) {
-        val repeatButton = button(cls := "btn btn-ghost")("← Повторить").render
-        repeatButton.addEventListener(
-          "click",
-          (_: dom.Event) => answerCurrent(false)
-        )
+      val repeatButton = button(cls := "btn btn-ghost")("← Повторить").render
+      repeatButton.addEventListener(
+        "click",
+        (_: dom.Event) => answerCurrent(false)
+      )
 
-        val knownButton = button(cls := "btn btn-primary")("Знаю →").render
-        knownButton.addEventListener(
-          "click",
-          (_: dom.Event) => answerCurrent(true)
-        )
+      val knownButton = button(cls := "btn btn-primary")("Знаю →").render
+      knownButton.addEventListener(
+        "click",
+        (_: dom.Event) => answerCurrent(true)
+      )
 
-        actions.appendChild(repeatButton)
-        actions.appendChild(knownButton)
-      } else {
-        val showButton =
-          button(cls := "btn btn-primary")("Показать перевод").render
-        showButton.addEventListener(
-          "click",
-          (_: dom.Event) => {
-            flipped = true
-            render()
-          }
-        )
-        actions.appendChild(showButton)
-      }
+      actions.appendChild(repeatButton)
+      actions.appendChild(knownButton)
 
       target.innerHTML = ""
       target.appendChild(
@@ -242,12 +229,10 @@ private def renderStudy(
                 render()
               case "ArrowRight" =>
                 event.preventDefault()
-                if (flipped) answerCurrent(true)
-                else ()
+                answerCurrent(true)
               case "ArrowLeft" =>
                 event.preventDefault()
-                if (flipped) answerCurrent(false)
-                else ()
+                answerCurrent(false)
               case _ => ()
             }
           case _ => ()

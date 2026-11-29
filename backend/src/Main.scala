@@ -22,7 +22,7 @@ object Main extends ZIOAppDefault {
   }
 
   val static = {
-    Routes.serveResources(Path.root, "public") ++ Routes(index)
+    Routes.serveResources(Path.root, "public") ++ Routes(index) ++ noisyProbes
   }
 
   def routes: Routes[ZDbClient, Response] = {

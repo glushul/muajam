@@ -23,6 +23,63 @@ private final case class ModuleFormState(
     words: Vector[WordForm]
 )
 
+def wordsToText(words: Vector[WordForm]): String =
+  words
+    .filter(word => word.arabic.trim.nonEmpty || word.russian.trim.nonEmpty)
+    .map { word =>
+      val plural = word.plural.trim
+      val firstLine =
+        if (plural.nonEmpty) s"$plural - ${word.arabic.trim}"
+        else word.arabic.trim
+
+      s"$firstLine\n${word.russian.trim}"
+    }
+    .mkString("\n\n")
+
+def textToWords(
+    text: String,
+    previous: Vector[WordForm]
+): Vector[WordForm] = {
+  val idsByArabic =
+    scala.collection.mutable.Map.empty[
+      String,
+      scala.collection.mutable.Queue[Int]
+    ]
+
+  previous.foreach {
+    case WordForm(Some(id), arabic, _, _) =>
+      idsByArabic
+        .getOrElseUpdate(arabic.trim, scala.collection.mutable.Queue.empty)
+        .enqueue(id)
+    case _ => ()
+  }
+
+  text.linesIterator
+    .map(_.trim)
+    .filter(_.nonEmpty)
+    .grouped(2)
+    .collect { case Seq(arabicLine, russian) =>
+      val (arabic, plural) =
+        arabicLine.split(" - ", 2) match {
+          case Array(arabic, plural) =>
+            (arabic.trim, Some(plural.trim).filter(_.nonEmpty))
+          case _ => (arabicLine, None)
+        }
+
+      val id = idsByArabic
+        .get(arabic)
+        .flatMap(queue => if (queue.nonEmpty) Some(queue.dequeue()) else None)
+
+      WordForm(
+        id = id,
+        arabic = arabic,
+        russian = russian,
+        plural = plural.getOrElse("")
+      )
+    }
+    .toVector
+}
+
 def moduleForm(
     target: dom.HTMLElement,
     module: Option[ModuleResponse],
@@ -34,6 +91,8 @@ def moduleForm(
   val backLabel = if (module.isDefined) "← К модулю" else "← Все модули"
 
   var state = initialState(module)
+  var textMode = false
+  var textDraft = wordsToText(state.words)
 
   def filledWords: Int =
     state.words.count { word =>
@@ -42,7 +101,7 @@ def moduleForm(
 
   def showError(message: String): Unit =
     target.querySelector(".module-form-error") match {
-      case null => ()
+      case null    => ()
       case element =>
         element.textContent = message
         element.removeAttribute("hidden")
@@ -50,7 +109,7 @@ def moduleForm(
 
   def clearError(): Unit =
     target.querySelector(".module-form-error") match {
-      case null => ()
+      case null    => ()
       case element =>
         element.setAttribute("hidden", "true")
     }
@@ -72,26 +131,7 @@ def moduleForm(
     }
   }
 
-  def render(): Unit = {
-    target.innerHTML = ""
-
-    val nameInput = input(
-      `type` := "text",
-      id := "module-name",
-      cls := "text-input module-name-input",
-      placeholder := "Название модуля",
-      attr("aria-label") := "Название модуля",
-      value := state.name
-    ).render
-
-    nameInput.addEventListener(
-      "input",
-      (_: dom.Event) => {
-        state = state.copy(name = nameInput.value)
-        clearError()
-      }
-    )
-
+  def buildWordGrid(): dom.HTMLElement = {
     val grid = div(cls := "word-grid").render
 
     state.words.zipWithIndex.foreach { case (word, index) =>
@@ -178,6 +218,66 @@ def moduleForm(
     )
 
     grid.appendChild(addTile)
+    grid
+  }
+
+  def buildTextView(): dom.HTMLElement = {
+    val box = textarea(
+      cls := "module-text-view",
+      placeholder := "Здесь будут слова построчно",
+      spellcheck := "false",
+      dir := "rtl"
+    )().render
+
+    box.value = textDraft
+    box.addEventListener(
+      "input",
+      (_: dom.Event) => textDraft = box.value
+    )
+    box
+  }
+
+  def render(): Unit = {
+    target.innerHTML = ""
+
+    val nameInput = input(
+      `type` := "text",
+      id := "module-name",
+      cls := "text-input module-name-input",
+      placeholder := "Название модуля",
+      attr("aria-label") := "Название модуля",
+      value := state.name
+    ).render
+
+    nameInput.addEventListener(
+      "input",
+      (_: dom.Event) => {
+        state = state.copy(name = nameInput.value)
+        clearError()
+      }
+    )
+
+    val toggleButton = button(
+      `type` := "button",
+      cls := "btn btn-ghost btn-sm",
+      attr("aria-pressed") := textMode.toString
+    )(if (textMode) "Карточки" else "Текст").render
+
+    toggleButton.addEventListener(
+      "click",
+      (_: dom.Event) => {
+        if (textMode) {
+          state = state.copy(
+            words = textToWords(textDraft, state.words)
+          )
+        } else {
+          textDraft = wordsToText(state.words)
+        }
+
+        textMode = !textMode
+        render()
+      }
+    )
 
     val cancelButton = button(
       `type` := "button",
@@ -191,6 +291,10 @@ def moduleForm(
 
     val errorBox = p(cls := "error module-form-error")().render
     errorBox.setAttribute("hidden", "true")
+
+    val wordSection: dom.HTMLElement =
+      if (textMode) buildTextView()
+      else buildWordGrid()
 
     val formElement =
       form(cls := "module-detail module-editor")(
@@ -206,10 +310,13 @@ def moduleForm(
           div(cls := "module-editor-heading")(
             nameInput
           ),
-          span(cls := "badge")(wordsLabel(filledWords))
+          div(cls := "module-editor-meta")(
+            span(cls := "badge")(wordsLabel(filledWords)),
+            toggleButton
+          )
         ),
         errorBox,
-        grid,
+        wordSection,
         div(cls := "module-editor-actions")(
           cancelButton,
           button(
@@ -227,6 +334,12 @@ def moduleForm(
         if (state.name.trim.isEmpty) {
           showError("Введите название модуля")
         } else {
+          if (textMode) {
+            state = state.copy(
+              words = textToWords(textDraft, state.words)
+            )
+          }
+
           onSave(toRequest(state), showError)
         }
       }
@@ -238,15 +351,16 @@ def moduleForm(
   render()
 
   focusWordId.foreach { id =>
-    Option(target.querySelector(s".word-card-edit[data-word-id='$id']")).foreach {
-      case card: dom.HTMLElement =>
-        card.scrollIntoView()
-        card.querySelector(".word-input-arabic") match {
-          case input: dom.HTMLInputElement => input.focus()
-          case _                           => ()
-        }
-      case _ => ()
-    }
+    Option(target.querySelector(s".word-card-edit[data-word-id='$id']"))
+      .foreach {
+        case card: dom.HTMLElement =>
+          card.scrollIntoView()
+          card.querySelector(".word-input-arabic") match {
+            case input: dom.HTMLInputElement => input.focus()
+            case _                           => ()
+          }
+        case _ => ()
+      }
   }
 }
 

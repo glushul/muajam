@@ -53,6 +53,7 @@ object ModuleController {
               run(
                 Word.select
                   .filter(_.moduleId `=` module.id)
+                  .sortBy(_.id)
               )
                 .map(words =>
                   Response.json(
@@ -98,6 +99,9 @@ object ModuleController {
                         .single
                     )
                 }
+                existingIds <- run(
+                  Word.select.filter(_.moduleId `=` moduleId).map(_.id)
+                )
                 _ <- ZIO.foreachDiscard(moduleRequest.words) { word =>
                   word.id match {
                     case Some(id) =>
@@ -129,9 +133,6 @@ object ModuleController {
                       )
                   }
                 }
-                existingIds <- run(
-                  Word.select.filter(_.moduleId `=` moduleId).map(_.id)
-                )
                 keptIds = moduleRequest.words.flatMap(_.id).toSet
                 removedIds = existingIds.filterNot(keptIds.contains)
                 _ <- ZIO.foreachDiscard(removedIds) { wordId =>

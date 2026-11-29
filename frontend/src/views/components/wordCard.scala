@@ -12,13 +12,13 @@ def wordCard(word: WordResponse): TypedTag[dom.html.Div] = {
       case Some(plural) =>
         div(cls := "plural-pair")(
           div(cls := "plural-item")(
-            span(cls := "plural-label")("ед. ч."),
-            span(cls := "plural-word")(HarakatPrefs.of(word))
-          ),
-          span(cls := "plural-arrow")("→"),
-          div(cls := "plural-item")(
             span(cls := "plural-label")("мн. ч."),
             span(cls := "plural-word plural-word-highlight")(plural)
+          ),
+          span(cls := "plural-arrow")("←"),
+          div(cls := "plural-item")(
+            span(cls := "plural-label")("ед. ч."),
+            span(cls := "plural-word")(HarakatPrefs.of(word))
           )
         )
       case None =>
