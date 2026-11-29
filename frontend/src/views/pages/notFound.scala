@@ -8,7 +8,7 @@ def notFound(
     target: dom.HTMLElement,
     title: String
 ): Unit = {
-  document.title = "Muajam"
+  document.title = "Муаджам"
   target.innerHTML = ""
   target.appendChild(
     div(cls := "empty-state")(

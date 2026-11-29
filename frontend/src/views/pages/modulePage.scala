@@ -23,7 +23,7 @@ def modulePage(
       if (RenderState.isCurrent(token)) {
         module match {
           case Some(value) =>
-            document.title = s"${value.name} — Muajam"
+            document.title = s"${value.name} — Муаджам"
             target.innerHTML = ""
             target.appendChild(moduleDetail(value).render)
           case None =>

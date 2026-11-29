@@ -21,7 +21,7 @@ private var selectedLetter: Option[String] = None
 private var searchQuery: String = ""
 
 def dictionaryPage(target: dom.HTMLElement, token: Int): Unit = {
-  document.title = "Словарь — Muajam"
+  document.title = "Словарь — Муаджам"
   target.innerHTML = ""
   target.appendChild(p(cls := "muted")("Загрузка слов…").render)
 

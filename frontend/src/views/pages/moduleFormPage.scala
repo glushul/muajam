@@ -17,7 +17,7 @@ def moduleFormPage(
   val title =
     if (moduleId.isDefined) "Редактирование модуля" else "Новый модуль"
 
-  document.title = s"$title — Muajam"
+  document.title = s"$title — Муаджам"
   target.innerHTML = ""
 
   moduleId match {

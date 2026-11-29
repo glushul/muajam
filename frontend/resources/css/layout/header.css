@@ -14,8 +14,32 @@
   letter-spacing: -0.01em;
 }
 
-.hero h1::first-letter {
+.hero-title-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  border-radius: 8px;
+}
+
+.hero-logo {
+  width: 1.4em;
+  height: 1.4em;
+  flex: none;
+  object-fit: contain;
+}
+
+.hero-title-text::first-letter {
   color: var(--accent);
+}
+
+.hero-title-link:hover .hero-title-text {
+  color: var(--accent);
+}
+
+.hero-title-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 
 .nav {

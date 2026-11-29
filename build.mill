@@ -82,6 +82,7 @@ object frontend extends ScalaJSModule {
       )
     os.copy.over(sourceDir / "index.html", publicDir / "index.html")
     os.copy.over(sourceDir / "css", publicDir / "css")
+    os.copy.over(sourceDir / "images", publicDir / "images")
     os.copy.over(
       sourceDir / "manifest.webmanifest",
       publicDir / "manifest.webmanifest"

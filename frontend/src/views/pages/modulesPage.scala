@@ -9,7 +9,7 @@ import muajam.frontend.utils.*
 import muajam.frontend.views.components.moduleCard
 
 def modulesPage(target: dom.HTMLElement, token: Int): Unit = {
-  document.title = "Muajam"
+  document.title = "Муаджам"
   target.innerHTML = ""
   target.appendChild(p(cls := "muted")("Загрузка модулей…").render)
 

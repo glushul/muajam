@@ -6,6 +6,7 @@ import scalatags.JsDom.all.*
 import muajam.frontend.App
 import muajam.frontend.Route
 import muajam.frontend.utils.HarakatPrefs
+import muajam.frontend.views.components.keyboardHelp
 
 private def navLink(
     label: String,
@@ -21,22 +22,56 @@ def layout: TypedTag[dom.HTMLDivElement] =
   div(cls := "page")(
     div(id := "site-header")(renderHeader(Route.current)),
     div(id := "content"),
-    harakatToggle()
+    harakatToggle(),
+    keyboardHelp()
   )
 
-private def harakatToggle(): TypedTag[dom.HTMLLabelElement] =
-  label(cls := "harakat-toggle")(
-    input(
-      `type` := "checkbox",
-      if (HarakatPrefs.withoutHarakat) checked := true else (),
-      onchange := { (event: dom.Event) =>
-        val input = event.target.asInstanceOf[dom.HTMLInputElement]
-        HarakatPrefs.setWithoutHarakat(input.checked)
-        if (!HarakatPrefs.notifyChanged()) App.rerender()
-      }
-    ),
-    span("Без огласовок")
+private def harakatToggle(): TypedTag[dom.HTMLDivElement] = {
+  val withoutHarakat = HarakatPrefs.withoutHarakat
+
+  val withButton = button(
+    `type` := "button",
+    cls :=
+      (if (withoutHarakat) "segmented-switch-btn"
+       else "segmented-switch-btn active"),
+    attr("aria-pressed") := (!withoutHarakat).toString,
+    attr("aria-label") := "Показывать слова с огласовками"
+  )("Огласовки").render
+
+  val withoutButton = button(
+    `type` := "button",
+    cls :=
+      (if (withoutHarakat) "segmented-switch-btn active"
+       else "segmented-switch-btn"),
+    attr("aria-pressed") := withoutHarakat.toString,
+    attr("aria-label") := "Показывать слова без огласовок"
+  )("Без").render
+
+  def apply(withoutHarakat: Boolean): Unit = {
+    HarakatPrefs.setWithoutHarakat(withoutHarakat)
+    val withActive = !withoutHarakat
+    withButton.classList.toggle("active", withActive)
+    withButton.setAttribute("aria-pressed", withActive.toString)
+    withoutButton.classList.toggle("active", withoutHarakat)
+    withoutButton.setAttribute("aria-pressed", withoutHarakat.toString)
+    if (!HarakatPrefs.notifyChanged()) App.rerender()
+  }
+
+  withButton.addEventListener(
+    "click",
+    (_: dom.Event) => if (HarakatPrefs.withoutHarakat) apply(false)
   )
+  withoutButton.addEventListener(
+    "click",
+    (_: dom.Event) => if (!HarakatPrefs.withoutHarakat) apply(true)
+  )
+
+  div(
+    cls := "harakat-toggle segmented-switch",
+    attr("role") := "group",
+    attr("aria-label") := "Огласовки"
+  )(withButton, withoutButton)
+}
 
 def renderHeader(page: Route.ClientRoute): TypedTag[dom.HTMLDivElement] = {
   val modulesActive = page match {
@@ -47,7 +82,20 @@ def renderHeader(page: Route.ClientRoute): TypedTag[dom.HTMLDivElement] = {
   }
 
   div(cls := "hero")(
-    h1("Muajam"),
+    h1(cls := "hero-title")(
+      a(
+        href := "#/",
+        cls := "hero-title-link",
+        attr("aria-label") := "Муаджам — к списку модулей"
+      )(
+        img(
+          src := "images/logo.png",
+          alt := "",
+          cls := "hero-logo"
+        ),
+        span(cls := "hero-title-text")("Муаджам")
+      )
+    ),
     tag("nav")(cls := "nav")(
       navLink(
         "Модули",

@@ -29,11 +29,11 @@ def studyPage(
       if (RenderState.isCurrent(token)) {
         module match {
           case Some(value) if value.words.nonEmpty =>
-            document.title = s"Учить: ${value.name} — Muajam"
+            document.title = s"Учить: ${value.name} — Муаджам"
             target.innerHTML = ""
             renderStudy(target, value)
           case Some(value) =>
-            document.title = s"${value.name} — Muajam"
+            document.title = s"${value.name} — Муаджам"
             target.innerHTML = ""
             target.appendChild(
               div(cls := "empty-state")(

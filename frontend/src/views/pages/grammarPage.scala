@@ -5,7 +5,7 @@ import org.scalajs.dom.document
 import scalatags.JsDom.all.*
 
 def grammarPage(target: dom.HTMLElement): Unit = {
-  document.title = "Грамматика — Muajam"
+  document.title = "Грамматика — Муаджам"
   target.innerHTML = ""
   target.appendChild(
     div(cls := "empty-state")(
