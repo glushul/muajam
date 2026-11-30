@@ -111,7 +111,14 @@ def renderHeader(page: Route.ClientRoute): TypedTag[dom.HTMLDivElement] = {
         "Грамматика",
         "#/grammar",
         isActive = page == Route.GrammarPage
-      )
+      ),
+      a(
+        href := "#/auth",
+        cls :=
+          (if (page == Route.AuthPage) "btn btn-primary btn-sm nav-auth"
+           else "btn btn-ghost btn-sm nav-auth"),
+        attr("aria-label") := "Войти в аккаунт"
+      )("Войти")
     )
   )
 }

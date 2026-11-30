@@ -7,7 +7,7 @@ case class Word[T[_]](
     arabic: T[String],
     russian: T[String],
     plural: T[Option[String]],
-    moduleId: T[Int],
-    createdAt: T[java.time.LocalDateTime]
+    module_id: T[Int],
+    created_at: T[java.time.LocalDateTime]
 )
 object Word extends Table[Word]

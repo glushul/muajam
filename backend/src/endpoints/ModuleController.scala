@@ -5,12 +5,11 @@ import zio.http.*
 import zio.http.codec.PathCodec
 import zio.json.*
 import scalasql.*
-import scalasql.dbzio.ZDbClient
+import scalasql.dbzio.*
 import muajam.backend.db.*
 import scalasql.dialects.PostgresDialect.*
 import muajam.shared.ApiRoutes
 import muajam.shared.dto.*
-import scalasql.dbzio.DbException
 import muajam.backend.http.Responses
 import muajam.backend.http.Util
 import java.time.LocalDateTime
@@ -25,7 +24,7 @@ object ModuleController {
           modulesWithWords <- ZIO.foreach(modules) { module =>
             run(
               Word.select
-                .filter(_.moduleId `=` module.id)
+                .filter(_.module_id `=` module.id)
                 .sortBy(m => m.id)
                 .desc
             )
@@ -52,7 +51,7 @@ object ModuleController {
             case Some(module) =>
               run(
                 Word.select
-                  .filter(_.moduleId `=` module.id)
+                  .filter(_.module_id `=` module.id)
                   .sortBy(_.id)
               )
                 .map(words =>
@@ -91,7 +90,8 @@ object ModuleController {
                           Module(
                             id = 0,
                             name = moduleRequest.name,
-                            createdAt = LocalDateTime.now()
+                            created_at = LocalDateTime.now(),
+                            user_id = 1
                           )
                         )
                         .skipColumns(_.id)
@@ -100,7 +100,7 @@ object ModuleController {
                     )
                 }
                 existingIds <- run(
-                  Word.select.filter(_.moduleId `=` moduleId).map(_.id)
+                  Word.select.filter(_.module_id `=` moduleId).map(_.id)
                 )
                 _ <- ZIO.foreachDiscard(moduleRequest.words) { word =>
                   word.id match {
@@ -108,7 +108,7 @@ object ModuleController {
                       run(
                         Word
                           .update(w =>
-                            (w.id `=` id) && (w.moduleId `=` moduleId)
+                            (w.id `=` id) && (w.module_id `=` moduleId)
                           )
                           .set(
                             _.arabic := word.arabic,
@@ -125,8 +125,8 @@ object ModuleController {
                               arabic = word.arabic,
                               russian = word.russian,
                               plural = word.plural,
-                              moduleId = moduleId,
-                              createdAt = LocalDateTime.now()
+                              module_id = moduleId,
+                              created_at = LocalDateTime.now()
                             )
                           )
                           .skipColumns(_.id)
@@ -138,7 +138,7 @@ object ModuleController {
                 _ <- ZIO.foreachDiscard(removedIds) { wordId =>
                   run(
                     Word.delete(w =>
-                      (w.id `=` wordId) && (w.moduleId `=` moduleId)
+                      (w.id `=` wordId) && (w.module_id `=` moduleId)
                     )
                   )
                 }

@@ -17,8 +17,7 @@ object Route {
       }
       val rawId = modulePath.drop("/modules/".length).stripSuffix("/")
       if (rawId.endsWith("/edit")) {
-        val wordId = query
-          .toSeq
+        val wordId = query.toSeq
           .flatMap(_.split("&"))
           .collectFirst {
             case part if part.startsWith("word=") => part.drop("word=".length)
@@ -38,6 +37,7 @@ object Route {
         rawId.toIntOption.fold[ClientRoute](NotFound)(ModulePage.apply)
     } else if (path == "/dictionary" || path == "/dictionary/") DictionaryPage
     else if (path == "/grammar" || path == "/grammar/") GrammarPage
+    else if (path == "/auth" || path == "/auth/") AuthPage
     else NotFound
   }
 
@@ -90,5 +90,9 @@ object Route {
 
   case object NotFound extends ClientRoute {
     val route = "/not-found"
+  }
+
+  case object AuthPage extends ClientRoute {
+    val route = "/auth"
   }
 }

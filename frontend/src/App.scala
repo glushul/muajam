@@ -42,6 +42,8 @@ object App {
           grammarPage(target)
         case NotFound =>
           notFound(target, "Страница не найдена")
+        case AuthPage =>
+          authPage(target)
       }
     }
   }

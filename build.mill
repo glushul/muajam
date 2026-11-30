@@ -34,7 +34,10 @@ object backend extends ScalaModule {
     mvn"org.postgresql:postgresql:42.7.4",
     mvn"com.lihaoyi::scalasql-zio:0.3.2",
     mvn"com.zaxxer:HikariCP:7.1.0",
-    mvn"org.slf4j:slf4j-simple:2.0.18"
+    mvn"org.slf4j:slf4j-simple:2.0.18",
+    mvn"com.lihaoyi::scalatags::0.13.1",
+    mvn"com.sun.mail:jakarta.mail:2.0.1",
+    mvn"at.favre.lib:bcrypt:0.10.2"
   )
 
   def mainClass = Some("muajam.backend.Main")

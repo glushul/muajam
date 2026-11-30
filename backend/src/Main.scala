@@ -4,6 +4,7 @@ import zio.*
 import zio.http.*
 import scalasql.dbzio.ZDbClient
 import muajam.backend.endpoints.*
+import muajam.backend.mailer.MailService
 import scalasql.dbzio.DbException
 
 object Main extends ZIOAppDefault {
@@ -25,8 +26,8 @@ object Main extends ZIOAppDefault {
     Routes.serveResources(Path.root, "public") ++ Routes(index)
   }
 
-  def routes: Routes[ZDbClient, Response] = {
-    (static ++ ModuleController.routes ++ WordController.routes)
+  def routes: Routes[ZDbClient & MailService, Response] = {
+    (static ++ ModuleController.routes ++ WordController.routes ++ AuthControler.routes)
       .handleErrorCauseZIO(cause =>
         ZIO.logErrorCause(cause).as(errorHandler(cause))
       )
@@ -40,7 +41,8 @@ object Main extends ZIOAppDefault {
           .serve(routes)
           .provide(
             Server.defaultWithPort(config.httpPort),
-            db.layer(config.db)
+            db.layer(config.db),
+            MailService.live(config.mail)
           )
       } yield ()
     }

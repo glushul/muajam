@@ -16,3 +16,14 @@ final case class ModuleRequest(
     words: List[WordRequest]
 ) derives JsonDecoder,
       JsonEncoder
+
+final case class AuthCodeRequest(
+    email: String
+) derives JsonDecoder,
+      JsonEncoder
+
+final case class AuthLoginRequest(
+    email: String,
+    code: String
+) derives JsonDecoder,
+      JsonEncoder

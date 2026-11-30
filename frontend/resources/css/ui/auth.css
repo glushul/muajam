@@ -1,0 +1,92 @@
+/* ============================================================
+   Muajam — страница входа
+   ============================================================ */
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-card h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.auth-card .muted {
+  margin: 0;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-hint {
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.auth-code-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-code-step .auth-hint {
+  margin: 0;
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.auth-actions .btn {
+  flex: 1 1 160px;
+}
+
+.auth-actions .btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-message {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+.auth-message.error {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: #fecaca;
+}
+
+.auth-message.success {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--border);
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 20px 16px;
+  }
+
+  .auth-actions .btn {
+    flex: 1 1 100%;
+  }
+}

@@ -18,8 +18,8 @@ object Responses {
       russian = word.russian,
       plural = word.plural,
       pluralWithoutHarakat = word.plural.map(ArabicText.stripHarakat),
-      moduleId = word.moduleId,
-      createdAt = word.createdAt.format(dateTime)
+      moduleId = word.module_id,
+      createdAt = word.created_at.format(dateTime)
     )
 
   def moduleResponse(
@@ -32,7 +32,7 @@ object Responses {
     ModuleResponse(
       id = module.id,
       name = module.name,
-      createdAt = module.createdAt.format(dateTime),
+      createdAt = module.created_at.format(dateTime),
       wordsCount = words.length,
       words = selected.map(wordResponse).toList
     )
