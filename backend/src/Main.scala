@@ -1,11 +1,12 @@
 package muajam.backend
 
-import zio.*
+import zio.{Config => _, *}
 import zio.http.*
-import scalasql.dbzio.ZDbClient
+import scalasql.dbzio.{DbException, ZDbClient}
 import muajam.backend.endpoints.*
+import muajam.backend.auth.{AuthMiddleware, SessionService}
 import muajam.backend.mailer.MailService
-import scalasql.dbzio.DbException
+import muajam.backend.db.DbService
 
 object Main extends ZIOAppDefault {
 
@@ -26,8 +27,14 @@ object Main extends ZIOAppDefault {
     Routes.serveResources(Path.root, "public") ++ Routes(index)
   }
 
-  def routes: Routes[ZDbClient & MailService, Response] = {
-    (static ++ ModuleController.routes ++ WordController.routes ++ AuthControler.routes)
+  def routes: Routes[
+    ZDbClient & MailService & SessionService,
+    Response
+  ] = {
+    val protectedRoutes =
+      (ModuleController.routes ++ WordController.routes) @@ AuthMiddleware.authenticated
+
+    (static ++ protectedRoutes ++ AuthControler.routes)
       .handleErrorCauseZIO(cause =>
         ZIO.logErrorCause(cause).as(errorHandler(cause))
       )
@@ -35,16 +42,13 @@ object Main extends ZIOAppDefault {
 
   def run =
     ZIO.scoped {
-      for {
-        config <- AppConfig.load
-        _ <- Server
-          .serve(routes)
-          .provide(
-            Server.defaultWithPort(config.httpPort),
-            db.layer(config.db),
-            MailService.live(config.mail)
-          )
-      } yield ()
+      Server
+        .serve(routes)
+        .provide(
+          Server.defaultWithPort(Config.httpPort),
+          DbService.live,
+          MailService.live,
+          SessionService.live
+        )
     }
-
 }

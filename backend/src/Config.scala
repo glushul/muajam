@@ -1,77 +1,50 @@
 package muajam.backend
 
-import zio.*
+object Config {
+  private def value(key: String, default: String): String =
+    sys.env.get(key).map(_.trim).filter(_.nonEmpty).getOrElse(default)
 
-final case class DbConfig(
-    host: String,
-    port: Int,
-    name: String,
-    user: String,
-    password: String
-) {
-  def jdbcUrl: String = s"jdbc:postgresql://$host:$port/$name"
-}
+  private def intValue(key: String, default: Int): Int =
+    sys.env.get(key).flatMap(_.trim.toIntOption).getOrElse(default)
 
-final case class AppConfig(
-    httpPort: Int,
-    db: DbConfig,
-    mail: MailConfig
-)
+  private def boolValue(key: String, default: Boolean): Boolean =
+    sys.env
+      .get(key)
+      .map(_.trim.toLowerCase)
+      .collect {
+        case "1" | "true" | "yes" | "on"  => true
+        case "0" | "false" | "no" | "off" => false
+      }
+      .getOrElse(default)
 
-final case class MailConfig(
-    host: String,
-    port: Int,
-    user: String,
-    password: String,
-    from: String,
-    fromName: String,
-    starttls: Boolean,
-    ssl: Boolean
-)
+  val httpPort: Int = intValue("HTTP_PORT", 8080)
 
-private def value(key: String, default: String): String =
-  sys.env.getOrElse(key, default)
+  object Db {
+    val host: String = value("DB_HOST", "127.0.0.1")
+    val port: Int = intValue("DB_PORT", 5432)
+    val name: String = value("DB_NAME", "muajam")
+    val user: String = value("DB_USER", "postgres")
+    val password: String = value("DB_PASSWORD", "postgres")
 
-private def intValue(key: String, default: Int): Int =
-  sys.env.get(key).flatMap(_.toIntOption).getOrElse(default)
-
-private def boolValue(key: String, default: Boolean): Boolean =
-  sys.env
-    .get(key)
-    .map(_.trim.toLowerCase)
-    .collect {
-      case "1" | "true" | "yes" | "on"  => true
-      case "0" | "false" | "no" | "off" => false
-    }
-    .getOrElse(default)
-
-object MailConfig {
-  def fromEnv: MailConfig = {
-    MailConfig(
-      host = value("SMTP_HOST", ""),
-      port = intValue("SMTP_PORT", 587),
-      user = value("SMTP_USER", ""),
-      password = value("SMTP_PASSWORD", ""),
-      from = value("SMTP_FROM", ""),
-      fromName = value("SMTP_FROM_NAME", "Муаджам"),
-      starttls = boolValue("SMTP_STARTTLS", true),
-      ssl = boolValue("SMTP_SSL", false)
-    )
+    def jdbcUrl: String = s"jdbc:postgresql://$host:$port/$name"
   }
-}
 
-object AppConfig {
-  def load: Task[AppConfig] = ZIO.attempt {
-    AppConfig(
-      httpPort = intValue("HTTP_PORT", 8080),
-      db = DbConfig(
-        host = value("DB_HOST", "127.0.0.1"),
-        port = intValue("DB_PORT", 5432),
-        name = value("DB_NAME", "muajam"),
-        user = value("DB_USER", "postgres"),
-        password = value("DB_PASSWORD", "postgres")
-      ),
-      mail = MailConfig.fromEnv
-    )
+  object Mail {
+    val host: String = value("SMTP_HOST", "")
+    val port: Int = intValue("SMTP_PORT", 587)
+    val user: String = value("SMTP_USER", "")
+    val password: String = value("SMTP_PASSWORD", "")
+    val from: String = value("SMTP_FROM", "")
+    val fromName: String = value("SMTP_FROM_NAME", "Муаджам")
+    val starttls: Boolean = boolValue("SMTP_STARTTLS", true)
+    val ssl: Boolean = boolValue("SMTP_SSL", false)
+
+    def isConfigured: Boolean = host.nonEmpty && from.nonEmpty
+  }
+
+  object Session {
+    val ttlDays: Int = intValue("SESSION_TTL_DAYS", 30)
+    val cookieName: String = value("SESSION_COOKIE_NAME", "muajam_session")
+    val cookieSecure: Boolean = boolValue("SESSION_COOKIE_SECURE", false)
   }
 }

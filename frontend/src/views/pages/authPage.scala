@@ -4,11 +4,18 @@ import org.scalajs.dom
 import org.scalajs.dom.document
 import scalatags.JsDom.all.*
 import muajam.frontend.api.AuthApi
+import muajam.frontend.Route
+import muajam.frontend.utils.AuthState
 import muajam.frontend.views.components.formField
 
 private val emailPattern = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$".r
 
 def authPage(target: dom.HTMLElement): Unit = {
+  if (AuthState.current.nonEmpty) {
+    Route.navigate(Route.ModulesPage)
+    return
+  }
+
   document.title = "Вход — Муаджам"
   target.innerHTML = ""
 
@@ -131,10 +138,11 @@ def authPage(target: dom.HTMLElement): Unit = {
       AuthApi.login(
         email,
         code,
-        onSuccess = () => {
+        onSuccess = user => {
           loginButton.disabled = false
           loginButton.textContent = "Войти"
-          showMessage("Вход выполнен.", "success")
+          AuthState.set(user)
+          Route.navigate(Route.ModulesPage)
         },
         onError = error => {
           loginButton.disabled = false

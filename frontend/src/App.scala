@@ -4,6 +4,7 @@ import org.scalajs.dom
 import org.scalajs.dom.document
 import scalatags.JsDom.all.*
 import muajam.frontend.utils.RenderState
+import muajam.frontend.utils.AuthState
 import muajam.frontend.views.*
 import muajam.frontend.views.pages.*
 import scalatags.*
@@ -15,9 +16,12 @@ object App {
   def start(): Unit = {
     renderRoute(Route.current)
     Route.onChange(renderRoute)
+    AuthState.load()
   }
 
   def rerender(): Unit = renderRoute(Route.current)
+
+  def refreshHeader(): Unit = updateHeader(Route.current)
 
   private def renderRoute(page: Route.ClientRoute): Unit = {
     val token = RenderState.next()

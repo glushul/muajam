@@ -10,4 +10,6 @@ object ApiRoutes {
   private val auth: String = "/api/auth"
   val authRequestCode: String = s"$auth/request-code"
   val authLogin: String = s"$auth/login"
+  val authLogout: String = s"$auth/logout"
+  val authMe: String = s"$auth/me"
 }

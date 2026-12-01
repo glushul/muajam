@@ -9,7 +9,7 @@ import muajam.frontend.utils.*
 import muajam.frontend.views.components.moduleCard
 
 def modulesPage(target: dom.HTMLElement, token: Int): Unit = {
-  document.title = "Муаджам"
+  document.title = "Мои модули — Муаджам"
   target.innerHTML = ""
   target.appendChild(p(cls := "muted")("Загрузка модулей…").render)
 
@@ -21,7 +21,7 @@ def modulesPage(target: dom.HTMLElement, token: Int): Unit = {
 
         if (modules.isEmpty) {
           target.appendChild(
-            p(cls := "muted")("Пока нет ни одного модуля.").render
+            p(cls := "muted")("У вас пока нет ни одного модуля.").render
           )
         } else {
           val grid = div(cls := "module-grid").render
@@ -43,7 +43,7 @@ def modulesPage(target: dom.HTMLElement, token: Int): Unit = {
 private def modulesHeader(count: Int): TypedTag[dom.html.Div] =
   div(cls := "page-header")(
     div(cls := "page-header-title")(
-      h2("Модули"),
+      h2("Мои модули"),
       span(cls := "badge")(
         s"$count ${pluralRu(count, "модуль", "модуля", "модулей")}"
       )

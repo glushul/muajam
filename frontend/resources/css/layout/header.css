@@ -84,6 +84,22 @@
   margin-left: auto;
 }
 
+.nav-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.nav-user-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 .page-header {
   display: flex;
   align-items: center;

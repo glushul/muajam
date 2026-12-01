@@ -2,6 +2,7 @@ package muajam.frontend.api
 
 import muajam.shared.ApiRoutes
 import muajam.shared.dto.*
+import muajam.frontend.utils.AuthState
 
 object ModulesApi {
   private var moduleListCache: Option[List[ModuleResponse]] = None
@@ -23,7 +24,8 @@ object ModulesApi {
             onLoaded(modules)
           },
           onNotFound = () => onError("Модули не найдены"),
-          onError = onError
+          onError = onError,
+          onUnauthorized = () => AuthState.handleUnauthorized()
         )
     }
 
@@ -43,7 +45,8 @@ object ModulesApi {
             onLoaded(Some(module))
           },
           onNotFound = () => onLoaded(None),
-          onError = onError
+          onError = onError,
+          onUnauthorized = () => AuthState.handleUnauthorized()
         )
     }
 
@@ -63,7 +66,8 @@ object ModulesApi {
         moduleCache.clear()
         onSaved()
       },
-      onError
+      onError,
+      onUnauthorized = () => AuthState.handleUnauthorized()
     )
   }
 

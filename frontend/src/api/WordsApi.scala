@@ -2,6 +2,7 @@ package muajam.frontend.api
 
 import muajam.shared.ApiRoutes
 import muajam.shared.dto.WordResponse
+import muajam.frontend.utils.AuthState
 
 object WordsApi {
   private var wordsCache: Option[List[WordResponse]] = None
@@ -21,7 +22,8 @@ object WordsApi {
             onLoaded(words)
           },
           onNotFound = () => onError("Слова не найдены"),
-          onError = onError
+          onError = onError,
+          onUnauthorized = () => AuthState.handleUnauthorized()
         )
     }
 }

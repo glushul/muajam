@@ -6,6 +6,7 @@ import scalatags.JsDom.all.*
 import muajam.frontend.App
 import muajam.frontend.Route
 import muajam.frontend.utils.HarakatPrefs
+import muajam.frontend.utils.AuthState
 import muajam.frontend.views.components.keyboardHelp
 
 private def navLink(
@@ -112,13 +113,25 @@ def renderHeader(page: Route.ClientRoute): TypedTag[dom.HTMLDivElement] = {
         "#/grammar",
         isActive = page == Route.GrammarPage
       ),
-      a(
-        href := "#/auth",
-        cls :=
-          (if (page == Route.AuthPage) "btn btn-primary btn-sm nav-auth"
-           else "btn btn-ghost btn-sm nav-auth"),
-        attr("aria-label") := "Войти в аккаунт"
-      )("Войти")
+      AuthState.current match {
+        case Some(user) =>
+          div(cls := "nav-user")(
+            span(cls := "nav-user-name")(user.name),
+            button(
+              `type` := "button",
+              cls := "btn btn-ghost btn-sm",
+              onclick := { (_: dom.Event) => AuthState.logout() }
+            )("Выйти")
+          )
+        case None =>
+          a(
+            href := "#/auth",
+            cls :=
+              (if (page == Route.AuthPage) "btn btn-primary btn-sm nav-auth"
+               else "btn btn-ghost btn-sm nav-auth"),
+            attr("aria-label") := "Войти в аккаунт"
+          )("Войти")
+      }
     )
   )
 }
