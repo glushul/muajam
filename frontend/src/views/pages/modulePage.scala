@@ -4,6 +4,7 @@ import org.scalajs.dom
 import org.scalajs.dom.document
 import scalatags.JsDom.TypedTag
 import scalatags.JsDom.all.*
+import muajam.frontend.Route
 import muajam.frontend.api.ModulesApi
 import muajam.frontend.utils.*
 import muajam.frontend.views.components.wordCard
@@ -43,7 +44,7 @@ private def moduleDetail(module: ModuleResponse): TypedTag[dom.html.Div] = {
     if (module.words.isEmpty) frag()
     else
       a(
-        href := s"#/modules/${module.id}/study",
+        href := Route.StudyModulePage(module.id).href,
         cls := "btn btn-primary btn-sm"
       )("Учить")
 
@@ -56,7 +57,7 @@ private def moduleDetail(module: ModuleResponse): TypedTag[dom.html.Div] = {
     }
 
   div(cls := "module-detail")(
-    a(href := "#/", cls := "back-link")("← Все модули"),
+    a(href := Route.ModulesPage.href, cls := "back-link")("← Все модули"),
     div(cls := "module-detail-header")(
       div(
         h2(module.name)
@@ -65,7 +66,7 @@ private def moduleDetail(module: ModuleResponse): TypedTag[dom.html.Div] = {
         span(cls := "badge")(wordsLabel(module.wordsCount)),
         studyButton,
         a(
-          href := s"#/modules/${module.id}/edit",
+          href := Route.EditModulePage(module.id).href,
           cls := "btn btn-ghost btn-sm"
         )("Редактировать")
       )

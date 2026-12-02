@@ -3,6 +3,7 @@ package muajam.frontend.views.pages
 import org.scalajs.dom
 import org.scalajs.dom.document
 import scalatags.JsDom.all.*
+import muajam.frontend.Route
 import muajam.frontend.api.ModulesApi
 import muajam.frontend.utils.{RenderState, showMessage}
 import muajam.frontend.views.components.moduleForm
@@ -25,7 +26,7 @@ def moduleFormPage(
       renderForm(
         target,
         None,
-        onCancel = () => dom.window.location.hash = "#/",
+        onCancel = () => Route.navigate(Route.ModulesPage),
         focusWordId = focusWordId
       )
     case Some(id) =>
@@ -41,7 +42,7 @@ def moduleFormPage(
                 renderForm(
                   target,
                   Some(value),
-                  onCancel = () => dom.window.location.hash = s"#/modules/$id",
+                  onCancel = () => Route.navigate(Route.ModulePage(id)),
                   focusWordId = focusWordId
                 )
               case None =>
@@ -71,8 +72,12 @@ private def renderForm(
       ModulesApi.saveModule(
         request,
         onSaved = () => {
-          dom.window.location.hash =
-            module.fold("#/")(value => s"#/modules/${value.id}")
+          module match {
+            case Some(value) =>
+              Route.navigate(Route.ModulePage(value.id))
+            case None =>
+              Route.navigate(Route.ModulesPage)
+          }
           dom.window.location.reload()
         },
         onError = reportError

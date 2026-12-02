@@ -3,6 +3,7 @@ package muajam.frontend.views.pages
 import org.scalajs.dom
 import org.scalajs.dom.document
 import scalatags.JsDom.all.*
+import muajam.frontend.Route
 import muajam.frontend.api.ModulesApi
 import muajam.frontend.utils.*
 import muajam.shared.dto.{ModuleResponse, WordResponse}
@@ -39,7 +40,7 @@ def studyPage(
               div(cls := "empty-state")(
                 h2(value.name),
                 p(cls := "muted")("В модуле пока нет слов для изучения."),
-                a(href := s"#/modules/${value.id}", cls := "back-link")(
+                a(href := Route.ModulePage(value.id).href, cls := "back-link")(
                   "← К модулю"
                 )
               ).render
@@ -146,7 +147,7 @@ private def renderStudy(
       target.innerHTML = ""
       target.appendChild(
         div(cls := "study-page")(
-          a(href := s"#/modules/${module.id}", cls := "back-link")(
+          a(href := Route.ModulePage(module.id).href, cls := "back-link")(
             "← К модулю"
           ),
           div(cls := "study-header")(
@@ -189,7 +190,7 @@ private def renderStudy(
       actions.appendChild(againButton)
 
       actions.appendChild(
-        a(href := s"#/modules/${module.id}", cls := "btn btn-ghost")(
+        a(href := Route.ModulePage(module.id).href, cls := "btn btn-ghost")(
           "К модулю"
         ).render
       )
@@ -197,7 +198,7 @@ private def renderStudy(
       target.innerHTML = ""
       target.appendChild(
         div(cls := "study-page")(
-          a(href := s"#/modules/${module.id}", cls := "back-link")(
+          a(href := Route.ModulePage(module.id).href, cls := "back-link")(
             "← К модулю"
           ),
           div(cls := "study-summary")(
@@ -220,7 +221,7 @@ private def renderStudy(
       ) {
         event.key match {
           case "Escape" =>
-            dom.window.location.hash = s"#/modules/${module.id}"
+            Route.navigate(Route.ModulePage(module.id))
           case _ if index < sessionWords.length && !event.repeat =>
             event.key match {
               case " " | "Enter" =>

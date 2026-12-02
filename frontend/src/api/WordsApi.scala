@@ -1,6 +1,6 @@
 package muajam.frontend.api
 
-import muajam.shared.ApiRoutes
+import muajam.shared.api.ApiRoutes
 import muajam.shared.dto.WordResponse
 import muajam.frontend.utils.AuthState
 

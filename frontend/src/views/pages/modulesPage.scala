@@ -4,6 +4,7 @@ import org.scalajs.dom
 import org.scalajs.dom.document
 import scalatags.JsDom.TypedTag
 import scalatags.JsDom.all.*
+import muajam.frontend.Route
 import muajam.frontend.api.ModulesApi
 import muajam.frontend.utils.*
 import muajam.frontend.views.components.moduleCard
@@ -48,7 +49,7 @@ private def modulesHeader(count: Int): TypedTag[dom.html.Div] =
         s"$count ${pluralRu(count, "модуль", "модуля", "модулей")}"
       )
     ),
-    a(href := "#/modules/new", cls := "btn btn-primary")(
+    a(href := Route.NewModulePage.href, cls := "btn btn-primary")(
       "+ Добавить модуль"
     )
   )

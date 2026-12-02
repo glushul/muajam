@@ -1,11 +1,7 @@
 package muajam.frontend.api
 
-import muajam.shared.ApiRoutes
-import muajam.shared.dto.{
-  AuthCodeRequest,
-  AuthLoginRequest,
-  AuthUserResponse
-}
+import muajam.shared.api.ApiRoutes
+import muajam.shared.dto.{AuthCodeRequest, AuthLoginRequest, AuthUserResponse}
 
 object AuthApi {
   def requestCode(
@@ -13,9 +9,8 @@ object AuthApi {
       onSuccess: () => Unit,
       onError: String => Unit
   ): Unit =
-    Http.sendJson[AuthCodeRequest](
+    Http.sendJson(
       ApiRoutes.authRequestCode,
-      "POST",
       AuthCodeRequest(email),
       onSuccess,
       onError
@@ -27,14 +22,13 @@ object AuthApi {
       onSuccess: AuthUserResponse => Unit,
       onError: String => Unit
   ): Unit =
-    Http.sendJsonFor[AuthLoginRequest, AuthUserResponse](
+    Http.sendJsonFor(
       ApiRoutes.authLogin,
-      "POST",
       AuthLoginRequest(email, code),
       onSuccess,
       onError,
-      onUnauthorized = () =>
-        onError("Неверный или истёкший код. Запросите новый.")
+      onUnauthorized =
+        () => onError("Неверный или истёкший код. Запросите новый.")
     )
 
   def logout(

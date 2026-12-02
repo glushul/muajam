@@ -1,6 +1,6 @@
 package muajam.frontend.api
 
-import muajam.shared.ApiRoutes
+import muajam.shared.api.ApiRoutes
 import muajam.shared.dto.*
 import muajam.frontend.utils.AuthState
 
@@ -55,11 +55,8 @@ object ModulesApi {
       onSaved: () => Unit,
       onError: String => Unit
   ): Unit = {
-    val (url, method) = (ApiRoutes.modules, "POST")
-
-    Http.sendJson[ModuleRequest](
-      url,
-      method,
+    Http.sendJson(
+      ApiRoutes.modules,
       request,
       () => {
         moduleListCache = None

@@ -40,13 +40,12 @@ object Http {
 
   def sendJson[A: JsonEncoder](
       url: String,
-      method: String,
       body: A,
       onSuccess: () => Unit,
       onError: String => Unit,
       onUnauthorized: () => Unit = () => ()
   ): Unit =
-    fetchWithBody(url, method, body)
+    fetchWithBody(url, body)
       .`then`[Unit] { response =>
         handleUnitResponse(response, onSuccess, onError, onUnauthorized)
         ()
@@ -58,13 +57,12 @@ object Http {
 
   def sendJsonFor[A: JsonEncoder, B: JsonDecoder](
       url: String,
-      method: String,
       body: A,
       onSuccess: B => Unit,
       onError: String => Unit,
       onUnauthorized: () => Unit = () => ()
   ): Unit =
-    fetchWithBody(url, method, body)
+    fetchWithBody(url, body)
       .`then`[Unit] { response =>
         if (response.status == 401) {
           onUnauthorized()
@@ -111,13 +109,12 @@ object Http {
 
   private def fetchWithBody[A: JsonEncoder](
       url: String,
-      method: String,
       body: A
   ): js.Promise[dom.Response] = {
     val init =
       js.Dynamic
         .literal(
-          method = method,
+          method = "POST",
           headers = js.Dynamic.literal(`Content-Type` = "application/json"),
           body = body.toJson
         )
@@ -144,17 +141,24 @@ object Http {
       response: dom.Response,
       onError: String => Unit
   ): Unit = {
-    response.text().`then`[Unit] { body =>
-      val details = body.trim
-      val suffix =
-        if (details.nonEmpty && details.length <= 200 && !details.startsWith("<"))
-          s": $details"
-        else ""
-      onError(s"Ошибка ${response.status}$suffix")
-    }.`catch` { (_: Any) =>
-      onError(s"Ошибка ${response.status}")
-      ()
-    }
+    response
+      .text()
+      .`then`[Unit] { body =>
+        val details = body.trim
+        val suffix =
+          if (
+            details.nonEmpty && details.length <= 200 && !details.startsWith(
+              "<"
+            )
+          )
+            s": $details"
+          else ""
+        onError(s"Ошибка ${response.status}$suffix")
+      }
+      .`catch` { (_: Any) =>
+        onError(s"Ошибка ${response.status}")
+        ()
+      }
     ()
   }
 }

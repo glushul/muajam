@@ -3,6 +3,7 @@ package muajam.frontend.views.pages
 import org.scalajs.dom
 import org.scalajs.dom.document
 import scalatags.JsDom.all.*
+import muajam.frontend.Route
 import muajam.frontend.api.WordsApi
 import muajam.frontend.utils.*
 import muajam.shared.dto.WordResponse
@@ -62,7 +63,9 @@ private def dictionary(words: List[WordResponse]): dom.HTMLElement = {
       span(cls := "dictionary-arabic-group")(arabicGroup),
       span(cls := "dictionary-translation")(word.russian),
       a(
-        href := s"#/modules/${word.moduleId}/edit?word=${word.id}",
+        href := Route
+          .EditModulePage(word.moduleId, Some(word.id))
+          .href,
         cls := "dictionary-edit",
         title := "Редактировать слово",
         attr("aria-label") := "Редактировать слово"

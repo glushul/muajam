@@ -2,6 +2,7 @@ package muajam.frontend.views.components
 
 import org.scalajs.dom
 import scalatags.JsDom.all.*
+import muajam.frontend.Route
 import muajam.frontend.utils.wordsLabel
 import muajam.shared.dto.{
   ModuleRequest,
@@ -87,7 +88,9 @@ def moduleForm(
     onSave: (ModuleRequest, String => Unit) => Unit,
     focusWordId: Option[Int] = None
 ): Unit = {
-  val backHref = module.fold("#/")(value => s"#/modules/${value.id}")
+  val backHref = module.fold(Route.ModulesPage.href)(value =>
+    Route.ModulePage(value.id).href
+  )
   val backLabel = if (module.isDefined) "← К модулю" else "← Все модули"
 
   var state = initialState(module)

@@ -85,7 +85,7 @@ def renderHeader(page: Route.ClientRoute): TypedTag[dom.HTMLDivElement] = {
   div(cls := "hero")(
     h1(cls := "hero-title")(
       a(
-        href := "#/",
+        href := Route.ModulesPage.href,
         cls := "hero-title-link",
         attr("aria-label") := "Муаджам — к списку модулей"
       )(
@@ -100,17 +100,17 @@ def renderHeader(page: Route.ClientRoute): TypedTag[dom.HTMLDivElement] = {
     tag("nav")(cls := "nav")(
       navLink(
         "Модули",
-        "#/",
+        Route.ModulesPage.href,
         isActive = modulesActive
       ),
       navLink(
         "Словарь",
-        "#/dictionary",
+        Route.DictionaryPage.href,
         isActive = page == Route.DictionaryPage
       ),
       navLink(
         "Грамматика",
-        "#/grammar",
+        Route.GrammarPage.href,
         isActive = page == Route.GrammarPage
       ),
       AuthState.current match {
@@ -125,7 +125,7 @@ def renderHeader(page: Route.ClientRoute): TypedTag[dom.HTMLDivElement] = {
           )
         case None =>
           a(
-            href := "#/auth",
+            href := Route.AuthPage.href,
             cls :=
               (if (page == Route.AuthPage) "btn btn-primary btn-sm nav-auth"
                else "btn btn-ghost btn-sm nav-auth"),

@@ -2,20 +2,13 @@ package muajam.backend
 
 import zio.{Config => _, *}
 import zio.http.*
-import scalasql.dbzio.{DbException, ZDbClient}
+import scalasql.dbzio.ZDbClient
 import muajam.backend.endpoints.*
 import muajam.backend.auth.{AuthMiddleware, SessionService}
 import muajam.backend.mailer.MailService
 import muajam.backend.db.DbService
 
 object Main extends ZIOAppDefault {
-
-  def errorHandler(cause: Cause[Any]): Response =
-    cause.failureOption match {
-      case Some(_: DbException) =>
-        Response.status(Status.InternalServerError)
-      case _ => Response.status(Status.NotFound)
-    }
 
   val index: Route[Any, Throwable] = {
     Method.GET / "" ->
@@ -34,9 +27,9 @@ object Main extends ZIOAppDefault {
     val protectedRoutes =
       (ModuleController.routes ++ WordController.routes) @@ AuthMiddleware.authenticated
 
-    (static ++ protectedRoutes ++ AuthControler.routes)
+    (static ++ protectedRoutes ++ AuthController.routes)
       .handleErrorCauseZIO(cause =>
-        ZIO.logErrorCause(cause).as(errorHandler(cause))
+        ZIO.logErrorCause(cause).as(Response.status(Status.InternalServerError))
       )
   }
 

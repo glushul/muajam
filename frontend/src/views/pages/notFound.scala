@@ -3,6 +3,7 @@ package muajam.frontend.views.pages
 import org.scalajs.dom
 import org.scalajs.dom.document
 import scalatags.JsDom.all.*
+import muajam.frontend.Route
 
 def notFound(
     target: dom.HTMLElement,
@@ -13,7 +14,7 @@ def notFound(
   target.appendChild(
     div(cls := "empty-state")(
       h2(title),
-      a(href := "#/", cls := "back-link")("← Все модули")
+      a(href := Route.ModulesPage.href, cls := "back-link")("← Все модули")
     ).render
   )
 }

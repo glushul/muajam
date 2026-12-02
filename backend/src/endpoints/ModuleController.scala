@@ -9,10 +9,8 @@ import muajam.backend.auth.CurrentUser
 import muajam.backend.db.*
 import muajam.backend.db.DbService.*
 import scalasql.dialects.PostgresDialect.*
-import muajam.shared.ApiRoutes
 import muajam.shared.dto.*
 import muajam.backend.http.Responses
-import muajam.backend.http.Util
 import java.time.LocalDateTime
 
 object ModuleController {
@@ -191,11 +189,9 @@ object ModuleController {
 
   def routes: Routes[ZDbClient, DbException | Throwable] = {
     Routes(
-      Method.GET / Util.pathCodec(ApiRoutes.modules) -> modules,
-      Method.GET / Util.pathCodec(ApiRoutes.modules) / int(
-        "id"
-      ) -> moduleById,
-      Method.POST / Util.pathCodec(ApiRoutes.modules) -> postModule
+      Method.GET / "api" / "modules" -> modules,
+      Method.GET / "api" / "modules" / int("id") -> moduleById,
+      Method.POST / "api" / "modules" -> postModule
     )
   }
 }

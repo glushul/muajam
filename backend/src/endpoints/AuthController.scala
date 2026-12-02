@@ -10,16 +10,14 @@ import scalasql.dialects.PostgresDialect.*
 import muajam.backend.auth.SessionService
 import muajam.backend.db.*
 import muajam.backend.db.DbService.*
-import muajam.backend.http.Util
 import muajam.backend.mailer.{Mail, MailService}
 import muajam.backend.mailer.templates.verificationCode
 import muajam.backend.util.TFACode
-import muajam.shared.ApiRoutes
 import muajam.shared.dto.{AuthCodeRequest, AuthLoginRequest, AuthUserResponse}
 
 import java.time.LocalDateTime
 
-object AuthControler {
+object AuthController {
 
   private val codeTtlMinutes = 5
   private val emailPattern = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$".r
@@ -187,12 +185,10 @@ object AuthControler {
     DbException | Throwable
   ] = {
     Routes(
-      Method.POST / Util.pathCodec(
-        ApiRoutes.authRequestCode
-      ) -> requestCode,
-      Method.POST / Util.pathCodec(ApiRoutes.authLogin) -> login,
-      Method.POST / Util.pathCodec(ApiRoutes.authLogout) -> logout,
-      Method.GET / Util.pathCodec(ApiRoutes.authMe) -> me
+      Method.POST / "api" / "auth" / "request-code" -> requestCode,
+      Method.POST / "api" / "auth" / "login" -> login,
+      Method.POST / "api" / "auth" / "logout" -> logout,
+      Method.GET / "api" / "auth" / "me" -> me
     )
   }
 }
