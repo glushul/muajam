@@ -55,58 +55,6 @@ object Http {
         ()
       }
 
-  def sendJsonFor[A: JsonEncoder, B: JsonDecoder](
-      url: String,
-      body: A,
-      onSuccess: B => Unit,
-      onError: String => Unit,
-      onUnauthorized: () => Unit = () => ()
-  ): Unit =
-    fetchWithBody(url, body)
-      .`then`[Unit] { response =>
-        if (response.status == 401) {
-          onUnauthorized()
-        } else if (!response.ok) {
-          readError(response, onError)
-        } else {
-          response.text().`then`[Unit] { text =>
-            text.fromJson[B] match {
-              case Left(error) =>
-                onError(s"Ошибка разбора ответа: $error")
-              case Right(value) =>
-                onSuccess(value)
-            }
-          }
-        }
-        ()
-      }
-      .`catch` { (error: Any) =>
-        onError(s"Ошибка запроса: ${error.toString}")
-        ()
-      }
-
-  def postEmpty(
-      url: String,
-      onSuccess: () => Unit,
-      onError: String => Unit,
-      onUnauthorized: () => Unit = () => ()
-  ): Unit =
-    dom
-      .fetch(
-        url,
-        js.Dynamic
-          .literal(method = "POST")
-          .asInstanceOf[dom.RequestInit]
-      )
-      .`then`[Unit] { response =>
-        handleUnitResponse(response, onSuccess, onError, onUnauthorized)
-        ()
-      }
-      .`catch` { (error: Any) =>
-        onError(s"Ошибка запроса: ${error.toString}")
-        ()
-      }
-
   private def fetchWithBody[A: JsonEncoder](
       url: String,
       body: A

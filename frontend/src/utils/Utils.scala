@@ -12,18 +12,6 @@ def showMessage(
   target.appendChild(p(cls := className)(message).render)
 }
 
-object RenderState {
-  private var token = 0
-
-  def next(): Int = {
-    token += 1
-    token
-  }
-
-  def isCurrent(value: Int): Boolean =
-    value == token
-}
-
 def pluralRu(
     count: Int,
     one: String,

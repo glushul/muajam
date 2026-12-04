@@ -1,6 +1,7 @@
 services:
   db:
     container_name: muajam-db
+    restart: unless-stopped
     image: postgres:16
     environment:
       POSTGRES_DB: ${DB_NAME:-muajam}

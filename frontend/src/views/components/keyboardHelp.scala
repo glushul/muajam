@@ -8,12 +8,12 @@ import scalatags.JsDom.all.*
 private enum KeyboardLanguage(val image: String, val alt: String) {
   case English
       extends KeyboardLanguage(
-        "images/arabic-english.png",
+        "/images/arabic-english.png",
         "Арабско-английская раскладка клавиатуры"
       )
   case Russian
       extends KeyboardLanguage(
-        "images/arabic-russian.png",
+        "/images/arabic-russian.png",
         "Арабско-русская раскладка клавиатуры"
       )
 }

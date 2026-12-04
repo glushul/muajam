@@ -20,8 +20,3 @@ final case class ModuleResponse(
     wordsCount: Int,
     words: List[WordResponse]
 ) derives JsonCodec
-
-final case class AuthUserResponse(
-    name: String,
-    email: String
-) derives JsonCodec

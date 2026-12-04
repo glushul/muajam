@@ -15,35 +15,6 @@ import java.time.LocalDateTime
 
 object ModuleController {
 
-  private val modules
-      : Handler[ZDbClient, DbException | Throwable, Request, Response] =
-    Handler.fromFunctionZIO[Request] { _ =>
-      for {
-        user <- RequestStore.getOrFail[CurrentUser]
-        response <- withDb {
-          for {
-            modules <- run(
-              Module.select
-                .filter(_.user_id `=` user.id)
-                .sortBy(m => m.id)
-                .desc
-            )
-            modulesWithWords <- ZIO.foreach(modules) { module =>
-              run(
-                Word.select
-                  .filter(_.module_id `=` module.id)
-                  .sortBy(m => m.id)
-                  .desc
-              )
-                .map(words =>
-                  Responses.moduleResponse(module, words, limit = Some(5))
-                )
-            }
-          } yield Response.json(modulesWithWords.toJson)
-        }
-      } yield response
-    }
-
   private val moduleById: Handler[
     ZDbClient,
     DbException | Throwable,
@@ -189,7 +160,6 @@ object ModuleController {
 
   def routes: Routes[ZDbClient, DbException | Throwable] = {
     Routes(
-      Method.GET / "api" / "modules" -> modules,
       Method.GET / "api" / "modules" / int("id") -> moduleById,
       Method.POST / "api" / "modules" -> postModule
     )

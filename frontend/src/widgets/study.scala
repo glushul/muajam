@@ -1,9 +1,8 @@
-package muajam.frontend.views.pages
+package muajam.frontend.widgets
 
 import org.scalajs.dom
 import org.scalajs.dom.document
 import scalatags.JsDom.all.*
-import muajam.frontend.Route
 import muajam.frontend.api.ModulesApi
 import muajam.frontend.utils.*
 import muajam.shared.dto.{ModuleResponse, WordResponse}
@@ -16,10 +15,9 @@ private def installKeyboard(handler: dom.KeyboardEvent => Unit): Unit = {
   document.addEventListener("keydown", handler)
 }
 
-def studyPage(
+def studyWidget(
     target: dom.HTMLElement,
-    id: Int,
-    token: Int
+    id: Int
 ): Unit = {
   target.innerHTML = ""
   target.appendChild(p(cls := "muted")("Загрузка модуля…").render)
@@ -27,7 +25,7 @@ def studyPage(
   ModulesApi.loadModule(
     id,
     module => {
-      if (RenderState.isCurrent(token)) {
+      {
         module match {
           case Some(value) if value.words.nonEmpty =>
             document.title = s"Учить: ${value.name} — Муаджам"
@@ -40,18 +38,24 @@ def studyPage(
               div(cls := "empty-state")(
                 h2(value.name),
                 p(cls := "muted")("В модуле пока нет слов для изучения."),
-                a(href := Route.ModulePage(value.id).href, cls := "back-link")(
+                a(href := s"/modules/${value.id}", cls := "back-link")(
                   "← К модулю"
                 )
               ).render
             )
           case None =>
-            notFound(target, "Модуль не найден")
+            target.innerHTML = ""
+            target.appendChild(
+              div(cls := "empty-state")(
+                h2("Модуль не найден"),
+                a(href := "/", cls := "back-link")("← Все модули")
+              ).render
+            )
         }
       }
     },
     message => {
-      if (RenderState.isCurrent(token)) showMessage(target, message, "error")
+      showMessage(target, message, "error")
     }
   )
 }
@@ -147,7 +151,7 @@ private def renderStudy(
       target.innerHTML = ""
       target.appendChild(
         div(cls := "study-page")(
-          a(href := Route.ModulePage(module.id).href, cls := "back-link")(
+          a(href := s"/modules/${module.id}", cls := "back-link")(
             "← К модулю"
           ),
           div(cls := "study-header")(
@@ -190,7 +194,7 @@ private def renderStudy(
       actions.appendChild(againButton)
 
       actions.appendChild(
-        a(href := Route.ModulePage(module.id).href, cls := "btn btn-ghost")(
+        a(href := s"/modules/${module.id}", cls := "btn btn-ghost")(
           "К модулю"
         ).render
       )
@@ -198,7 +202,7 @@ private def renderStudy(
       target.innerHTML = ""
       target.appendChild(
         div(cls := "study-page")(
-          a(href := Route.ModulePage(module.id).href, cls := "back-link")(
+          a(href := s"/modules/${module.id}", cls := "back-link")(
             "← К модулю"
           ),
           div(cls := "study-summary")(
@@ -221,7 +225,7 @@ private def renderStudy(
       ) {
         event.key match {
           case "Escape" =>
-            Route.navigate(Route.ModulePage(module.id))
+            dom.window.location.href = s"/modules/${module.id}"
           case _ if index < sessionWords.length && !event.repeat =>
             event.key match {
               case " " | "Enter" =>

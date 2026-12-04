@@ -2,32 +2,14 @@ package muajam.frontend.api
 
 import muajam.shared.api.ApiRoutes
 import muajam.shared.dto.*
-import muajam.frontend.utils.AuthState
+import org.scalajs.dom
 
 object ModulesApi {
-  private var moduleListCache: Option[List[ModuleResponse]] = None
+  private def redirectToAuth(): Unit =
+    dom.window.location.href = "/auth"
+
   private val moduleCache =
     scala.collection.mutable.Map.empty[Int, ModuleResponse]
-
-  def loadModules(
-      onLoaded: List[ModuleResponse] => Unit,
-      onError: String => Unit
-  ): Unit =
-    moduleListCache match {
-      case Some(modules) =>
-        onLoaded(modules)
-      case None =>
-        Http.getJson[List[ModuleResponse]](
-          ApiRoutes.modules,
-          modules => {
-            moduleListCache = Some(modules)
-            onLoaded(modules)
-          },
-          onNotFound = () => onError("Модули не найдены"),
-          onError = onError,
-          onUnauthorized = () => AuthState.handleUnauthorized()
-        )
-    }
 
   def loadModule(
       id: Int,
@@ -46,7 +28,7 @@ object ModulesApi {
           },
           onNotFound = () => onLoaded(None),
           onError = onError,
-          onUnauthorized = () => AuthState.handleUnauthorized()
+          onUnauthorized = () => redirectToAuth()
         )
     }
 
@@ -59,17 +41,11 @@ object ModulesApi {
       ApiRoutes.modules,
       request,
       () => {
-        moduleListCache = None
         moduleCache.clear()
         onSaved()
       },
       onError,
-      onUnauthorized = () => AuthState.handleUnauthorized()
+      onUnauthorized = () => redirectToAuth()
     )
-  }
-
-  def invalidate(moduleId: Option[Int]): Unit = {
-    moduleListCache = None
-    moduleId.foreach(moduleCache.remove)
   }
 }
